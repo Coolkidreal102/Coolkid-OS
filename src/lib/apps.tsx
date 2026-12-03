@@ -16,6 +16,8 @@ import {
   BookOpen,
   Tv,
   Camera,
+  Store,
+  Package,
   type LucideIcon,
 } from "lucide-react";
 import type { AppId } from "@/lib/stores";
@@ -34,6 +36,8 @@ import { WeatherApp } from "@/components/apps/weather";
 import { WikipediaApp } from "@/components/apps/wiki";
 import { HotstarApp } from "@/components/apps/hotstar";
 import { CameraApp } from "@/components/apps/camera";
+import { StoreApp } from "@/components/apps/store";
+import { WebAppWindow } from "@/components/apps/webapp";
 
 export interface AppDef {
   id: AppId;
@@ -176,6 +180,26 @@ export const APPS: AppDef[] = [
     component: CameraApp,
     w: 820,
     h: 600,
+  },
+  {
+    id: "store",
+    name: "Coolkid Store",
+    tagline: "Install real apps",
+    icon: Store,
+    color: "from-fuchsia-400 to-violet-600",
+    component: StoreApp,
+    w: 1020,
+    h: 680,
+  },
+  {
+    id: "webapp",
+    name: "App",
+    tagline: "Installed app",
+    icon: Package,
+    color: "from-violet-400 to-fuchsia-600",
+    component: WebAppWindow,
+    w: 1120,
+    h: 700,
   },
   {
     id: "settings",

@@ -21,7 +21,9 @@ export type AppId =
   | "weather"
   | "wiki"
   | "hotstar"
-  | "camera";
+  | "camera"
+  | "store"
+  | "webapp";
 
 export interface OSWindow {
   id: string;
@@ -33,6 +35,8 @@ export interface OSWindow {
   h: number;
   minimized: boolean;
   maximized: boolean;
+  /** kiosk mode: no title bar, hidden controls reveal on hover */
+  chromeless?: boolean;
   z: number;
   /** restore rect when un-maximizing / un-snapping */
   prev?: { x: number; y: number; w: number; h: number };
@@ -134,7 +138,17 @@ interface WindowStore {
   focusWindow: (id: string) => void;
   openApp: (
     appId: AppId,
-    opts?: { title?: string; w?: number; h?: number; x?: number; y?: number }
+    opts?: {
+      title?: string;
+      w?: number;
+      h?: number;
+      x?: number;
+      y?: number;
+      /** kiosk window: no title bar, hidden hover controls */
+      chromeless?: boolean;
+      /** open pre-maximized */
+      maximized?: boolean;
+    }
   ) => string;
   closeWindow: (id: string) => void;
   minimizeWindow: (id: string) => void;
@@ -200,7 +214,8 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
           w,
           h,
           minimized: false,
-          maximized: false,
+          maximized: opts?.maximized ?? false,
+          chromeless: opts?.chromeless ?? false,
           z: nextZ,
         },
       ],

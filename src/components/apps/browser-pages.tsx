@@ -42,6 +42,27 @@ export function Favicon({ url, size = 16 }: FaviconProps) {
   );
 }
 
+/* Google-style wordmark (the OS search engine) */
+function GoogleWordmark({ className = "" }: { className?: string }) {
+  const letters: { c: string; k: string }[] = [
+    { c: "G", k: "text-[#4285F4]" },
+    { c: "o", k: "text-[#EA4335]" },
+    { c: "o", k: "text-[#FBBC05]" },
+    { c: "g", k: "text-[#4285F4]" },
+    { c: "l", k: "text-[#34A853]" },
+    { c: "e", k: "text-[#EA4335]" },
+  ];
+  return (
+    <span className={cn("font-bold tracking-tight", className)} aria-label="Google">
+      {letters.map((l, i) => (
+        <span key={i} className={l.k}>
+          {l.c}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* New tab page                                                        */
 /* ------------------------------------------------------------------ */
@@ -60,11 +81,9 @@ export function NewTabPage({
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto bg-gradient-to-b from-zinc-50 to-zinc-100 px-6 py-10 dark:from-[#141418] dark:to-[#1a1a20]">
       <div className="mb-1 text-4xl">😎</div>
-      <h1 className="bg-gradient-to-r from-emerald-500 via-teal-500 to-fuchsia-500 bg-clip-text text-3xl font-bold text-transparent dark:from-emerald-400 dark:via-violet-400 dark:to-fuchsia-400">
-        Coolkid Browser
-      </h1>
+      <GoogleWordmark className="text-4xl" />
       <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-        Search the real web, right inside Coolkid OS
+        The Google engine, inside Coolkid OS
       </p>
 
       <form
@@ -78,7 +97,7 @@ export function NewTabPage({
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search anything or type a URL"
+          placeholder="Search Google or type a URL"
           className="w-full bg-transparent text-sm text-zinc-800 outline-none placeholder:text-zinc-400 dark:text-zinc-100"
           aria-label="Search the web"
         />
@@ -155,9 +174,7 @@ export function SearchResultsPage({
     <div className="h-full overflow-y-auto bg-zinc-50 dark:bg-[#141418]">
       <div className="border-b border-black/5 bg-white/80 px-5 py-3 backdrop-blur dark:border-white/5 dark:bg-[#1a1a20]/80">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
-          <span className="text-lg font-bold text-zinc-800 dark:text-zinc-100">
-            Cool<span className="text-[var(--accent)]">Search</span>
-          </span>
+          <GoogleWordmark className="text-lg" />
           <form
             className="flex w-full max-w-md items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 dark:border-white/10 dark:bg-white/5"
             onSubmit={(e) => {
@@ -179,7 +196,7 @@ export function SearchResultsPage({
       </div>
       <div className="mx-auto max-w-3xl px-5 py-5">
         <p className="mb-4 text-xs text-zinc-400">
-          {results.length} results for “{query}” · via {engine === "ddg" ? "DuckDuckGo" : "CoolSearch AI"}
+          {results.length} results for “{query}” · via {engine === "google" ? "Google" : "Google Lite"}
         </p>
         {results.map((r, i) => (
           <div key={r.url + i} className="mb-6">
@@ -192,13 +209,15 @@ export function SearchResultsPage({
                 <Favicon url={r.url} size={14} />
                 <span className="truncate">{r.host || r.url}</span>
               </div>
-              <h3 className="mt-0.5 text-lg font-medium leading-snug text-emerald-700 group-hover:underline dark:text-emerald-400 dark:group-hover:text-emerald-300">
+              <h3 className="mt-0.5 text-lg font-medium leading-snug text-blue-700 group-hover:underline dark:text-blue-400 dark:group-hover:text-blue-300">
                 {r.title}
               </h3>
             </button>
-            <p className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              {r.snippet || "No description available."}
-            </p>
+            {r.snippet && (
+              <p className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                {r.snippet}
+              </p>
+            )}
           </div>
         ))}
         {results.length === 0 && (

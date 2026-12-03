@@ -16,6 +16,7 @@ declare global {
   interface Window {
     __ckPendingFile?: PendingFile;
     __ckPendingBrowse?: string;
+    __ckPendingWebApp?: string;
   }
 }
 
@@ -37,4 +38,14 @@ export function takePendingBrowse(): string | null {
   const u = window.__ckPendingBrowse;
   window.__ckPendingBrowse = undefined;
   return u ?? null;
+}
+
+export function setPendingWebApp(pkgId: string) {
+  window.__ckPendingWebApp = pkgId;
+}
+
+export function takePendingWebApp(): string | null {
+  const id = window.__ckPendingWebApp;
+  window.__ckPendingWebApp = undefined;
+  return id ?? null;
 }

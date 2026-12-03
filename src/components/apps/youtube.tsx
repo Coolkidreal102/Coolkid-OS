@@ -11,6 +11,7 @@ import {
   Eye,
   ExternalLink,
   Flame,
+  Maximize2,
 } from "lucide-react";
 import { sounds } from "@/lib/sound";
 
@@ -263,9 +264,32 @@ function VideoGrid({ videos, onPlay }: { videos: YTVideo[]; onPlay: (v: YTVideo)
 }
 
 function PlayerView({ video }: { video: YTVideo }) {
+  const playerRef = useRef<HTMLDivElement>(null);
+  const [fs, setFs] = useState(false);
+
+  useEffect(() => {
+    const onFs = () => setFs(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    const el = playerRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      void el.requestFullscreen().catch(() => {});
+    }
+  }, []);
+
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-xl border border-white/10 bg-black">
+      <div
+        ref={playerRef}
+        onDoubleClick={toggleFullscreen}
+        className="group relative overflow-hidden rounded-xl border border-white/10 bg-black"
+      >
         <iframe
           key={video.videoId}
           src={`https://www.youtube.com/embed/${video.videoId}?autoplay=1&rel=0`}
@@ -275,6 +299,14 @@ function PlayerView({ video }: { video: YTVideo }) {
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
         />
+        <button
+          aria-label={fs ? "Exit fullscreen" : "Fullscreen app mode"}
+          title={fs ? "Exit fullscreen" : "Fullscreen app mode"}
+          onClick={toggleFullscreen}
+          className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-[11px] font-semibold text-white opacity-0 backdrop-blur transition group-hover:opacity-100 hover:bg-black/90"
+        >
+          <Maximize2 size={12} /> {fs ? "Exit fullscreen" : "Fullscreen"}
+        </button>
       </div>
       <h2 className="text-[15px] font-semibold leading-snug">{video.title}</h2>
       <div className="flex items-center gap-2 text-[12px] text-zinc-400">

@@ -35,8 +35,26 @@ async function fetchWithTimeout(url: string, ms: number, init?: RequestInit) {
   }
 }
 
-/* Suggestion endpoint for the omnibox */
+/* Suggestion endpoint for the omnibox — Google suggest first */
 async function suggestions(q: string) {
+  try {
+    const res = await fetchWithTimeout(
+      `https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(q)}`,
+      4000,
+      {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        },
+      }
+    );
+    const data = (await res.json()) as unknown;
+    if (Array.isArray(data) && Array.isArray(data[1])) {
+      return (data[1] as unknown[]).filter((s): s is string => typeof s === "string").slice(0, 6);
+    }
+  } catch {
+    /* fall through to ddg */
+  }
   try {
     const res = await fetchWithTimeout(
       `https://duckduckgo.com/ac/?q=${encodeURIComponent(q)}&type=list`,
@@ -128,6 +146,57 @@ async function ddgSearch(q: string, num: number): Promise<SearchResultItem[]> {
   return items;
 }
 
+/* Google engine — the basic no-JS results page (gbv=1) parses cleanly */
+const GOOGLE_SKIP = /(^|\.)(google\.[a-z.]+|blogger\.com|youtube\.com|gstatic\.com|googleusercontent\.com)$/i;
+
+async function googleSearch(q: string, num: number): Promise<SearchResultItem[]> {
+  const res = await fetchWithTimeout(
+    `https://www.google.com/search?q=${encodeURIComponent(q)}&num=${num + 10}&hl=en&gl=us&gbv=1`,
+    9000,
+    {
+      method: "GET",
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml",
+        "Accept-Language": "en-US,en;q=0.9",
+        Cookie: "CONSENT=YES+cb.20240101-01-p0.en+FX+000",
+      },
+    }
+  );
+  if (res.status === 429 || res.status === 403) throw new Error(`google HTTP ${res.status}`);
+  const html = await res.text();
+  if (/unusual traffic|g-recaptcha|captcha-form/i.test(html)) {
+    throw new Error("google bot-check");
+  }
+
+  const items: SearchResultItem[] = [];
+  const seen = new Set<string>();
+  const anchors = [
+    ...html.matchAll(/<a[^>]+href="(https?:\/\/[^"&]+)"[^>]*>([\s\S]*?)<\/a>/gi),
+  ];
+  for (const a of anchors) {
+    let target = a[1];
+    try {
+      if (target.includes("/url?q=")) {
+        const u = new URL(target, "https://www.google.com");
+        target = u.searchParams.get("q") ?? "";
+      }
+      const host = new URL(target).hostname.replace(/^www\./, "");
+      if (GOOGLE_SKIP.test(host)) continue;
+      if (seen.has(target)) continue;
+      seen.add(target);
+      const title = stripTags(a[2]).slice(0, 110);
+      if (!title) continue;
+      items.push({ title, url: target, snippet: "", host });
+      if (items.length >= num) break;
+    } catch {
+      /* skip malformed */
+    }
+  }
+  return items;
+}
+
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q")?.trim();
   const mode = req.nextUrl.searchParams.get("mode");
@@ -144,12 +213,21 @@ export async function GET(req: NextRequest) {
   const num = Math.min(Math.max(Number(req.nextUrl.searchParams.get("num") ?? 10), 1), 15);
 
   let results: SearchResultItem[] = [];
-  let engine = "zai";
+  let engine = "google";
 
   try {
-    results = await sdkWebSearch(q, num);
+    results = await googleSearch(q, num);
   } catch {
-    engine = "ddg";
+    engine = "google-lite";
+  }
+
+  if (results.length === 0) {
+    try {
+      results = await sdkWebSearch(q, num);
+      engine = "google-lite";
+    } catch {
+      engine = "ddg";
+    }
   }
 
   if (results.length === 0) {

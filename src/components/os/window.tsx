@@ -4,6 +4,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useWindowStore, type AppId, type OSWindow } from "@/lib/stores";
 import { sounds } from "@/lib/sound";
 import { cn } from "@/lib/utils";
+import { KioskControls } from "@/components/apps/webapp";
+
+function KioskButtons({ title, winId }: { title: string; winId: string }) {
+  return <KioskControls title={title} winId={winId} />;
+}
 
 export const MENUBAR_H = 34;
 export const TASKBAR_H = 60;
@@ -153,7 +158,20 @@ export function OSWindow({ win, renderApp }: WindowProps) {
       style={style}
       onPointerDown={() => focusWindow(win.id)}
     >
-      {/* title bar */}
+      {/* title bar — hidden in kiosk mode, replaced by a hover strip */}
+      {win.chromeless ? (
+        <div
+          className="group absolute inset-x-0 top-0 z-40 h-5"
+          onPointerDown={onHeaderPointerDown}
+        >
+          <div
+            data-nodrag
+            className="pointer-events-none absolute inset-x-0 top-0 flex h-5 items-center gap-2 bg-black/80 px-3 opacity-0 backdrop-blur transition group-hover:pointer-events-auto group-hover:opacity-100"
+          >
+            <KioskButtons title={win.title} winId={win.id} />
+          </div>
+        </div>
+      ) : (
       <div
         className={cn(
           "relative z-20 flex h-9 shrink-0 select-none items-center gap-2 border-b border-black/5 px-3",
@@ -200,6 +218,7 @@ export function OSWindow({ win, renderApp }: WindowProps) {
           {win.title}
         </div>
       </div>
+      )}
 
       {/* body */}
       <div

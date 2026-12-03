@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useWindowStore, useSettingsStore, useFSStore, useBrowserStore, WALLPAPERS, ACCENTS, type AppId } from "@/lib/stores";
 import { APP_MAP } from "@/lib/apps";
+import { useWebAppStore } from "@/lib/webapps";
 import { sounds, configureSound } from "@/lib/sound";
 import { BootScreen } from "./boot-screen";
 import { LockScreen } from "./lock-screen";
@@ -37,6 +38,7 @@ export function Desktop() {
     void useSettingsStore.persist.rehydrate();
     void useFSStore.persist.rehydrate();
     void useBrowserStore.persist.rehydrate();
+    void useWebAppStore.persist.rehydrate();
   }, []);
 
   /* apply theme class to <html> */

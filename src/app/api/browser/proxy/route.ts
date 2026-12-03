@@ -22,22 +22,35 @@ const BLOCK_TAGS = [
   "frameset",
 ];
 
-function sanitizeHtml(html: string, baseUrl: string): { html: string; title: string } {
+function sanitizeHtml(
+  html: string,
+  baseUrl: string,
+  raw = false
+): { html: string; title: string } {
   const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const title = (titleMatch?.[1] ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
 
   let out = html;
 
-  // strip dangerous / non-renderable blocks
-  for (const tag of BLOCK_TAGS) {
+  // strip dangerous / non-renderable blocks (raw mode keeps them: the
+  // page's own scripts must run so real web apps work inside the OS)
+  const tags = raw
+    ? ["noscript", "template", "portal", "frameset"]
+    : BLOCK_TAGS;
+  for (const tag of tags) {
     const pair = new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`, "gi");
     const solo = new RegExp(`<${tag}\\b[^>]*(?:\\/)?>`, "gi");
     const close = new RegExp(`<\\/${tag}>`, "gi");
     out = out.replace(pair, " ").replace(solo, " ").replace(close, " ");
   }
 
-  // remove form tags (keep contents) so nothing navigates the iframe away
-  out = out.replace(/<form\b[^>]*>/gi, "").replace(/<\/form>/gi, "");
+  // meta CSP would block the app's own scripts inside the sandbox
+  out = out.replace(/<meta\s+http-equiv=["']?content-security-policy[^>]*>/gi, "");
+
+  // raw mode keeps forms (logins must work); safe mode removes form tags
+  if (!raw) {
+    out = out.replace(/<form\b[^>]*>/gi, "").replace(/<\/form>/gi, "");
+  }
 
   // keep only stylesheet <link> tags, drop the rest (preload/prefetch/etc.)
   out = out.replace(/<link\b(?![^>]*rel\s*=\s*["']?stylesheet)[^>]*>/gi, "");
@@ -46,14 +59,18 @@ function sanitizeHtml(html: string, baseUrl: string): { html: string; title: str
   out = out.replace(/<base\b[^>]*>/gi, "");
   out = out.replace(/<meta\s+name=["']?referrer[^>]*>/gi, "");
 
-  // remove inline event handlers
-  out = out.replace(/\son[a-z]+\s*=\s*(".*?"|'.*?'|[^\s>]+)/gi, "");
+  if (!raw) {
+    // remove inline event handlers
+    out = out.replace(/\son[a-z]+\s*=\s*(".*?"|'.*?'|[^\s>]+)/gi, "");
+  }
 
   // neutralize javascript: urls
   out = out.replace(/(href|src)\s*=\s*["']\s*javascript:[^"']*["']/gi, '$1="#"');
 
   // remove srcset to keep only resolved base-relative src
-  out = out.replace(/\ssrcset\s*=\s*(".*?"|'.*?'|[^\s>]+)/gi, "");
+  if (!raw) {
+    out = out.replace(/\ssrcset\s*=\s*(".*?"|'.*?'|[^\s>]+)/gi, "");
+  }
 
   // add referrer policy to images
   out = out.replace(/<img\b(?![^>]*referrerpolicy)/gi, '<img referrerpolicy="no-referrer" loading="lazy"');
@@ -61,8 +78,8 @@ function sanitizeHtml(html: string, baseUrl: string): { html: string; title: str
   // strip comments
   out = out.replace(/<!--[\s\S]*?-->/g, " ");
 
-  // intercept link clicks and hand them to the OS browser
-  const nav = `<script>(function(){document.addEventListener('click',function(e){var t=e.target;while(t&&t.tagName!=='A'){t=t.parentElement;}if(!t){return;}var h=t.getAttribute('href')||'';if(!h||h.charAt(0)==='#'){return;}e.preventDefault();parent.postMessage({__coolkidNav:h},'*');},true);})();</script>`;
+  // intercept link clicks (and simple form submits) and hand them to the host
+  const nav = `<script>(function(){var BASE='${baseUrl}';document.addEventListener('click',function(e){var t=e.target;while(t&&t.tagName!=='A'){t=t.parentElement;}if(!t){return;}var h=t.getAttribute('href')||'';if(!h||h.charAt(0)==='#'){return;}e.preventDefault();parent.postMessage({__coolkidNav:h},'*');},true);document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.tagName||f.tagName!=='FORM'){return;}var m=(f.getAttribute('method')||'get').toLowerCase();e.preventDefault();try{var u=new URL(f.action||BASE,BASE);if(m==='get'){new FormData(f).forEach(function(v,k){if(typeof v==='string'){u.searchParams.set(k,v);}});}parent.postMessage({__coolkidNav:u.toString()},'*');}catch(err){}},true);})();</script>`;
 
   const head = `<base href="${baseUrl}"><meta name="referrer" content="no-referrer">${nav}`;
 
@@ -109,14 +126,15 @@ async function sdkPageReader(url: string) {
 }
 
 export async function GET(req: NextRequest) {
-  const raw = req.nextUrl.searchParams.get("url");
-  if (!raw) {
+  const raw = req.nextUrl.searchParams.get("raw") === "1";
+  const target = req.nextUrl.searchParams.get("url");
+  if (!target) {
     return NextResponse.json({ ok: false, error: "missing url" }, { status: 400 });
   }
 
   let url: URL;
   try {
-    url = new URL(raw);
+    url = new URL(target);
   } catch {
     return NextResponse.json({ ok: false, error: "invalid url" }, { status: 400 });
   }
@@ -139,7 +157,7 @@ export async function GET(req: NextRequest) {
       sdkTitle = r.title;
     }
 
-    const clean = sanitizeHtml(html, finalUrl);
+    const clean = sanitizeHtml(html, finalUrl, raw);
     return NextResponse.json({
       ok: true,
       url: finalUrl,

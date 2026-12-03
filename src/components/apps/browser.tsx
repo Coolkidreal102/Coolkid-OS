@@ -175,7 +175,7 @@ function Omnibox({ value, onGo, isSearch }: OmniboxProps) {
               e.preventDefault();
             }
           }}
-          placeholder="Search the web or type a URL"
+          placeholder="Search Google or type a URL"
           aria-label="Address and search bar"
           className="w-full min-w-0 bg-transparent text-[13px] text-zinc-800 outline-none placeholder:text-zinc-400 dark:text-zinc-100"
           spellCheck={false}
