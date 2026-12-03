@@ -48,13 +48,27 @@ export interface AppDef {
   component: React.ComponentType<{ winId?: string }>;
   w: number;
   h: number;
+  /** kiosk app: opens maximized with no title bar — feels like a native app */
+  kiosk?: boolean;
+}
+
+/** window options matching the app's launch style */
+export function appOpenOpts(app?: AppDef): {
+  title?: string;
+  chromeless?: boolean;
+  maximized?: boolean;
+} {
+  if (!app) return {};
+  return app.kiosk
+    ? { title: app.name, chromeless: true, maximized: true }
+    : { title: app.name };
 }
 
 export const APPS: AppDef[] = [
   {
     id: "browser",
     name: "Coolkid Browser",
-    tagline: "Browse the real web",
+    tagline: "Powered by the Google Engine",
     icon: Chrome,
     color: "from-emerald-400 to-teal-600",
     component: BrowserApp,
@@ -130,6 +144,7 @@ export const APPS: AppDef[] = [
     component: YouTubeApp,
     w: 1000,
     h: 660,
+    kiosk: true,
   },
   {
     id: "maps",
@@ -164,12 +179,13 @@ export const APPS: AppDef[] = [
   {
     id: "hotstar",
     name: "JioHotstar",
-    tagline: "Launch the real streamer",
+    tagline: "The real app, on the Google Engine",
     icon: Tv,
     color: "from-rose-500 to-red-700",
     component: HotstarApp,
-    w: 640,
-    h: 580,
+    w: 1120,
+    h: 700,
+    kiosk: true,
   },
   {
     id: "camera",

@@ -67,7 +67,9 @@ export function MenuBar({
   const focused = [...windows]
     .filter((w) => !w.minimized)
     .sort((a, b) => b.z - a.z)[0];
-  const appName = focused ? APP_MAP[focused.appId]?.name : "Finder";
+  const appName = focused
+    ? focused.title || APP_MAP[focused.appId]?.name
+    : "Finder";
 
   const item = (label: string, onClick: () => void) => (
     <button

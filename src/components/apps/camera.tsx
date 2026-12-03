@@ -174,7 +174,6 @@ export function CameraApp() {
           <div className="flex gap-2 overflow-x-auto pb-1">
             {shots.map((s) => (
               <div key={s.id} className="group relative shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={s.url}
                   alt={`Photo taken ${s.at}`}

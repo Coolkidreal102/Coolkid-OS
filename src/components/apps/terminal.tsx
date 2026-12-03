@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFSStore, useWindowStore, type AppId } from "@/lib/stores";
 import { sounds } from "@/lib/sound";
-import { APP_MAP } from "@/lib/apps";
+import { APP_MAP, appOpenOpts } from "@/lib/apps";
 import { setPendingBrowse } from "@/lib/handoff";
 
 interface Line {
@@ -84,7 +84,7 @@ export function TerminalApp({ winId }: { winId?: string }) {
       case "open": {
         const app = arg.toLowerCase() as AppId;
         if (APP_MAP[app]) {
-          openApp(app, { title: APP_MAP[app].name });
+          openApp(app, appOpenOpts(APP_MAP[app]));
           sounds.open();
           out(`Launching ${APP_MAP[app].name}...`, "ok");
         } else {

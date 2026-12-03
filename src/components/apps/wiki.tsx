@@ -209,7 +209,6 @@ export function WikipediaApp() {
                 <p className="mt-1 text-[11px] text-zinc-500">From Wikipedia, the free encyclopedia</p>
               </div>
               {article.thumb && (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={article.thumb}
                   alt=""

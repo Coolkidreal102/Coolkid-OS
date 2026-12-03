@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LayoutGrid, Search, RotateCw, LogOut } from "lucide-react";
 import { useWindowStore, type AppId } from "@/lib/stores";
-import { APPS, APP_MAP } from "@/lib/apps";
+import { APPS, APP_MAP, appOpenOpts } from "@/lib/apps";
 import { sounds } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 import { TASKBAR_H } from "./window";
@@ -59,7 +59,7 @@ export function Taskbar({ onRestart, onShutdown }: TaskbarProps) {
 
   const handleAppClick = (appId: AppId) => {
     sounds.open();
-    openApp(appId, { title: APP_MAP[appId]?.name });
+    openApp(appId, appOpenOpts(APP_MAP[appId]));
   };
 
   const handleTaskbarClick = (appId: AppId) => {

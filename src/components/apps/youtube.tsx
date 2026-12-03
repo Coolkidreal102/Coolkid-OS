@@ -224,7 +224,6 @@ function VideoGrid({ videos, onPlay }: { videos: YTVideo[]; onPlay: (v: YTVideo)
           className="group overflow-hidden rounded-xl border border-white/5 bg-white/[0.02] text-left transition hover:border-white/20 hover:bg-white/5"
         >
           <div className="relative aspect-video overflow-hidden bg-black">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={v.thumb}
               alt=""

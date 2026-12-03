@@ -42,6 +42,8 @@ export function takePendingBrowse(): string | null {
 
 export function setPendingWebApp(pkgId: string) {
   window.__ckPendingWebApp = pkgId;
+  // wake an existing kiosk window (single-instance) so it picks the new package up
+  window.dispatchEvent(new CustomEvent("coolkid-webapp-pending", { detail: pkgId }));
 }
 
 export function takePendingWebApp(): string | null {

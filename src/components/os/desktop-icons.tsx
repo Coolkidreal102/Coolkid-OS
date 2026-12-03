@@ -1,7 +1,7 @@
 "use client";
 
 import { useWindowStore, type AppId } from "@/lib/stores";
-import { APP_MAP } from "@/lib/apps";
+import { APP_MAP, appOpenOpts } from "@/lib/apps";
 import { useWebAppStore, pkgIcon } from "@/lib/webapps";
 import { setPendingWebApp } from "@/lib/handoff";
 import { sounds } from "@/lib/sound";
@@ -28,7 +28,7 @@ export function DesktopIcons() {
 
   const open = (appId: AppId) => {
     sounds.open();
-    openApp(appId, { title: APP_MAP[appId]?.name });
+    openApp(appId, appOpenOpts(APP_MAP[appId]));
   };
 
   const openPackage = (pkgId: string, name: string) => {
@@ -71,9 +71,9 @@ export function DesktopIcons() {
         );
       })}
 
-      {/* installed packages from the Coolkid Store */}
+      {/* user-made apps from the Coolkid Store */}
       {installed
-        .filter((p) => p.id !== "pkg-youtube" && p.id !== "pkg-hotstar")
+        .filter((p) => p.custom)
         .map((p) => {
           const Icon = pkgIcon(p);
           return (
