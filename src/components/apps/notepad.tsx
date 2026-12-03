@@ -6,7 +6,7 @@ import { useFSStore, useToastStore, useWindowStore } from "@/lib/stores";
 import { sounds } from "@/lib/sound";
 import { takePendingFile } from "@/lib/handoff";
 
-export function NotepadApp({ winId }: { winId: string }) {
+export function NotepadApp({ winId }: { winId?: string }) {
   const { writeFile } = useFSStore();
   const setWinTitle = useWindowStore((s) => s.setTitle);
   const toast = useToastStore((s) => s.toast);
@@ -34,7 +34,7 @@ export function NotepadApp({ winId }: { winId: string }) {
   }, []);
 
   useEffect(() => {
-    setWinTitle(winId, `${saved ? "" : "• "}${name} — Notepad`);
+    setWinTitle(winId ?? "", `${saved ? "" : "• "}${name} — Notepad`);
   }, [name, saved, winId, setWinTitle]);
 
   const save = () => {

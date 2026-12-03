@@ -8,10 +8,14 @@ import {
   BatteryFull,
   Bell,
   ChevronDown,
+  Plane,
+  Sunset,
+  Music2,
 } from "lucide-react";
-import { useSettingsStore } from "@/lib/stores";
+import { useSettingsStore, useMusicStore } from "@/lib/stores";
 import { useWindowStore } from "@/lib/stores";
 import { APP_MAP } from "@/lib/apps";
+import { trackById } from "@/lib/music";
 import { sounds } from "@/lib/sound";
 import { CoolkidLogo } from "./boot-screen";
 
@@ -30,8 +34,11 @@ export function MenuBar({
 }: MenuBarProps) {
   const [now, setNow] = useState(() => new Date());
   const [menuOpen, setMenuOpen] = useState(false);
-  const { wifi, volume, dnd, sounds: snd } = useSettingsStore();
+  const { wifi, volume, dnd, sounds: snd, nightShift, airplaneMode } = useSettingsStore();
+  const musicTrackId = useMusicStore((st) => st.trackId);
+  const musicPlaying = useMusicStore((st) => st.playing);
   const windows = useWindowStore((s) => s.windows);
+  const openApp = useWindowStore((s) => s.openApp);
   const focusRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -94,12 +101,35 @@ export function MenuBar({
       </div>
 
       <div className="flex items-center gap-1">
+        {musicPlaying && (
+          <button
+            className="hidden items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-black/10 sm:flex dark:text-zinc-200 dark:hover:bg-white/10"
+            aria-label="Now playing — open Cool Music"
+            title={`Now playing: ${trackById(musicTrackId).title}`}
+            onClick={() => {
+              sounds.open();
+              openApp("music", { title: "Cool Music" });
+            }}
+          >
+            <Music2 size={12} className="animate-pulse text-[var(--accent)]" />
+            <span className="max-w-28 truncate">{trackById(musicTrackId).title}</span>
+          </button>
+        )}
+        {nightShift && (
+          <span className="rounded-md p-1.5 text-amber-500" aria-label="Night Shift on" title="Night Shift on">
+            <Sunset size={14} />
+          </span>
+        )}
         <button
           className="rounded-md p-1.5 text-zinc-700 hover:bg-black/10 dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
           aria-label="Wi-Fi status"
           onClick={onOpenQuickSettings}
         >
-          <Wifi size={14} className={wifi ? "" : "opacity-30"} />
+          {airplaneMode ? (
+            <Plane size={14} className="text-zinc-500" />
+          ) : (
+            <Wifi size={14} className={wifi ? "" : "opacity-30"} />
+          )}
         </button>
         <button
           className="rounded-md p-1.5 text-zinc-700 hover:bg-black/10 dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"

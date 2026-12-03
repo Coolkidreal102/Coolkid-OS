@@ -221,7 +221,7 @@ function Omnibox({ value, onGo, isSearch }: OmniboxProps) {
 /* Main browser app                                                    */
 /* ------------------------------------------------------------------ */
 
-export function BrowserApp({ winId }: { winId: string }) {
+export function BrowserApp({ winId }: { winId?: string }) {
   const [tabs, setTabs] = useState<Tab[]>([
     { id: newTabId(), entries: [{ ...NEWTAB }], idx: 0, loading: false },
   ]);
@@ -247,7 +247,7 @@ export function BrowserApp({ winId }: { winId: string }) {
     const title = activeEntry?.title
       ? `${activeEntry.title} — Coolkid Browser`
       : "Coolkid Browser";
-    setWinTitle(winId, title);
+    setWinTitle(winId ?? "", title);
   }, [activeEntry?.title, winId, setWinTitle]);
 
   /* listen for link clicks posted from sandboxed page frames */

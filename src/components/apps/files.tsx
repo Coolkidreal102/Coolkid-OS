@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { useToastStore, useWindowStore } from "@/lib/stores";
 import { setPendingFile } from "@/lib/handoff";
 
-export function FilesApp({ winId }: { winId: string }) {
+export function FilesApp({ winId }: { winId?: string }) {
   const { tree, writeFile, createFolder, deleteNode, renameNode } = useFSStore();
   const [dir, setDir] = useState("/home");
   const [selected, setSelected] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export function FilesApp({ winId }: { winId: string }) {
   const toast = useToastStore((s) => s.toast);
 
   useEffect(() => {
-    setWinTitle(winId, dir === "/home" ? "Files — Home" : `Files — ${dir}`);
+    setWinTitle(winId ?? "", dir === "/home" ? "Files — Home" : `Files — ${dir}`);
   }, [dir, winId, setWinTitle]);
 
   const children = tree[dir] ?? [];

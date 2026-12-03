@@ -5,7 +5,18 @@ import { APP_MAP } from "@/lib/apps";
 import { sounds } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
-const DESKTOP_ICONS: AppId[] = ["browser", "files", "notepad", "snake", "terminal"];
+const DESKTOP_ICONS: AppId[] = [
+  "browser",
+  "youtube",
+  "files",
+  "music",
+  "maps",
+  "weather",
+  "camera",
+  "notepad",
+  "terminal",
+  "snake",
+];
 
 export function DesktopIcons() {
   const openApp = useWindowStore((s) => s.openApp);

@@ -13,7 +13,7 @@ interface TaskbarProps {
   onShutdown: () => void;
 }
 
-const PINNED: AppId[] = ["browser", "files", "notepad", "terminal", "snake"];
+const PINNED: AppId[] = ["browser", "youtube", "files", "music", "maps", "weather", "terminal"];
 
 export function Taskbar({ onRestart, onShutdown }: TaskbarProps) {
   const windows = useWindowStore((s) => s.windows);

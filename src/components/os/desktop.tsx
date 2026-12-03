@@ -101,6 +101,15 @@ export function Desktop() {
         style={{ opacity: 1 - settings.brightness }}
         aria-hidden
       />
+      {/* night shift warm tint */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[110] transition-opacity duration-500"
+        style={{
+          background: "linear-gradient(rgba(255,177,79,0.12), rgba(255,140,60,0.16))",
+          opacity: settings.nightShift ? 1 : 0,
+        }}
+        aria-hidden
+      />
 
       {phase === "boot" && <BootScreen onDone={() => setPhase("lock")} />}
       {phase === "lock" && <LockScreen onUnlock={() => setPhase("desktop")} />}

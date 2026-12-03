@@ -18,7 +18,7 @@ const BANNER = `  ____  _         _       _ _
  |____/|_| |_|\\__,_|\\___||_|_|
  MAC . WINDOWS . ANDROID`;
 
-export function TerminalApp({ winId }: { winId: string }) {
+export function TerminalApp({ winId }: { winId?: string }) {
   const [lines, setLines] = useState<Line[]>([
     { text: BANNER, kind: "ok" },
     { text: "Welcome to Coolkid Shell. Type 'help' to see commands.", kind: "out" },

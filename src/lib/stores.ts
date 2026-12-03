@@ -14,7 +14,14 @@ export type AppId =
   | "calculator"
   | "terminal"
   | "snake"
-  | "settings";
+  | "music"
+  | "settings"
+  | "youtube"
+  | "maps"
+  | "weather"
+  | "wiki"
+  | "hotstar"
+  | "camera";
 
 export interface OSWindow {
   id: string;
@@ -49,6 +56,18 @@ export interface OSSettings {
   wifi: boolean;
   bluetooth: boolean;
   dnd: boolean;
+  /** warm-screen color filter */
+  nightShift: boolean;
+  /** kills wifi + bluetooth radios */
+  airplaneMode: boolean;
+  /** 24-hour clock in taskbar / menu bar / lock screen */
+  clock24: boolean;
+  /** calms animations system-wide */
+  reduceMotion: boolean;
+  /** boosts contrast of the desktop */
+  highContrast: boolean;
+  /** caps brightness to save battery */
+  batterySaver: boolean;
 }
 
 export const ACCENTS: Record<string, string> = {
@@ -266,6 +285,12 @@ export const useSettingsStore = create<SettingsStore>()(
       wifi: true,
       bluetooth: false,
       dnd: false,
+      nightShift: false,
+      airplaneMode: false,
+      clock24: false,
+      reduceMotion: false,
+      highContrast: false,
+      batterySaver: false,
       setSettings: (patch) => set(patch),
     }),
     {
@@ -393,7 +418,7 @@ export interface HistoryItem {
   at: number;
 }
 
-const PRESET_BOOKMARKS: Bookmark[] = [
+export const PRESET_BOOKMARKS: Bookmark[] = [
   { id: "bm-wiki", title: "Wikipedia", url: "https://en.wikipedia.org", preset: true },
   { id: "bm-hn", title: "Hacker News", url: "https://news.ycombinator.com", preset: true },
   { id: "bm-cnn", title: "CNN Lite", url: "https://lite.cnn.com", preset: true },
@@ -450,6 +475,30 @@ export const useBrowserStore = create<BrowserStore>()(
     }
   )
 );
+
+/* ------------------------------------------------------------------ */
+/* Music player state (not persisted; engine drives it)                */
+/* ------------------------------------------------------------------ */
+
+export interface MusicState {
+  trackId: string;
+  playing: boolean;
+  position: number;
+  duration: number;
+  repeat: boolean;
+  shuffle: boolean;
+  patch: (p: Partial<Omit<MusicState, "patch">>) => void;
+}
+
+export const useMusicStore = create<MusicState>((set) => ({
+  trackId: "theme",
+  playing: false,
+  position: 0,
+  duration: 0,
+  repeat: false,
+  shuffle: false,
+  patch: (p) => set(p),
+}));
 
 /* ------------------------------------------------------------------ */
 /* Toasts                                                              */

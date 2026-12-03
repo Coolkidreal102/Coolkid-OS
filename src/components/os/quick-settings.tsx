@@ -6,6 +6,8 @@ import {
   Bluetooth,
   Moon,
   Sun,
+  Sunset,
+  Plane,
   Volume2,
   VolumeX,
   BellOff,
@@ -54,14 +56,31 @@ export function QuickSettings({ open, onClose, onOpenSettings, onShutdown }: Qui
     {
       icon: <Wifi size={18} />,
       label: "Wi-Fi",
-      on: s.wifi,
+      on: s.wifi && !s.airplaneMode,
       toggle: () => s.setSettings({ wifi: !s.wifi }),
     },
     {
       icon: <Bluetooth size={18} />,
       label: "Bluetooth",
-      on: s.bluetooth,
+      on: s.bluetooth && !s.airplaneMode,
       toggle: () => s.setSettings({ bluetooth: !s.bluetooth }),
+    },
+    {
+      icon: <Plane size={18} />,
+      label: "Airplane",
+      on: s.airplaneMode,
+      toggle: () =>
+        s.setSettings(
+          s.airplaneMode
+            ? { airplaneMode: false, wifi: true }
+            : { airplaneMode: true, wifi: false, bluetooth: false }
+        ),
+    },
+    {
+      icon: <Sunset size={18} />,
+      label: "Night Shift",
+      on: s.nightShift,
+      toggle: () => s.setSettings({ nightShift: !s.nightShift }),
     },
     {
       icon: s.dnd ? <BellOff size={18} /> : <Bell size={18} />,

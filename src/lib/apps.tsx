@@ -8,7 +8,14 @@ import {
   Calculator as CalcIcon,
   SquareTerminal,
   Gamepad2,
+  Disc3,
   Settings as SettingsIcon,
+  Youtube,
+  MapPin,
+  CloudSun,
+  BookOpen,
+  Tv,
+  Camera,
   type LucideIcon,
 } from "lucide-react";
 import type { AppId } from "@/lib/stores";
@@ -19,7 +26,14 @@ import { NotepadApp } from "@/components/apps/notepad";
 import { CalculatorApp } from "@/components/apps/calculator";
 import { TerminalApp } from "@/components/apps/terminal";
 import { SnakeApp } from "@/components/apps/snake";
+import { MusicPlayerApp } from "@/components/apps/music-player";
 import { SettingsApp } from "@/components/apps/settings";
+import { YouTubeApp } from "@/components/apps/youtube";
+import { MapsApp } from "@/components/apps/maps";
+import { WeatherApp } from "@/components/apps/weather";
+import { WikipediaApp } from "@/components/apps/wiki";
+import { HotstarApp } from "@/components/apps/hotstar";
+import { CameraApp } from "@/components/apps/camera";
 
 export interface AppDef {
   id: AppId;
@@ -27,7 +41,7 @@ export interface AppDef {
   tagline: string;
   icon: LucideIcon;
   color: string; // gradient classes for the icon tile
-  component: React.ComponentType;
+  component: React.ComponentType<{ winId?: string }>;
   w: number;
   h: number;
 }
@@ -91,6 +105,76 @@ export const APPS: AppDef[] = [
     color: "from-rose-400 to-red-600",
     component: SnakeApp,
     w: 520,
+    h: 600,
+  },
+  {
+    id: "music",
+    name: "Cool Music",
+    tagline: "Chiptunes on loop",
+    icon: Disc3,
+    color: "from-violet-400 to-fuchsia-600",
+    component: MusicPlayerApp,
+    w: 720,
+    h: 560,
+  },
+  {
+    id: "youtube",
+    name: "YouTube",
+    tagline: "Real videos, real playback",
+    icon: Youtube,
+    color: "from-red-500 to-rose-600",
+    component: YouTubeApp,
+    w: 1000,
+    h: 660,
+  },
+  {
+    id: "maps",
+    name: "Maps",
+    tagline: "The whole planet, live",
+    icon: MapPin,
+    color: "from-green-400 to-emerald-600",
+    component: MapsApp,
+    w: 980,
+    h: 620,
+  },
+  {
+    id: "weather",
+    name: "Weather",
+    tagline: "Live sky, any city",
+    icon: CloudSun,
+    color: "from-orange-300 to-amber-500",
+    component: WeatherApp,
+    w: 780,
+    h: 620,
+  },
+  {
+    id: "wiki",
+    name: "Wikipedia",
+    tagline: "All human knowledge",
+    icon: BookOpen,
+    color: "from-zinc-300 to-zinc-500",
+    component: WikipediaApp,
+    w: 880,
+    h: 640,
+  },
+  {
+    id: "hotstar",
+    name: "JioHotstar",
+    tagline: "Launch the real streamer",
+    icon: Tv,
+    color: "from-rose-500 to-red-700",
+    component: HotstarApp,
+    w: 640,
+    h: 580,
+  },
+  {
+    id: "camera",
+    name: "Camera",
+    tagline: "Snap photos for real",
+    icon: Camera,
+    color: "from-slate-400 to-slate-600",
+    component: CameraApp,
+    w: 820,
     h: 600,
   },
   {
