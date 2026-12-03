@@ -10,9 +10,9 @@ import {
   Radio,
   Eye,
   ExternalLink,
+  Flame,
 } from "lucide-react";
 import { sounds } from "@/lib/sound";
-import { cn } from "@/lib/utils";
 
 interface YTVideo {
   videoId: string;
@@ -36,10 +36,25 @@ const SUGGESTIONS = [
 export function YouTubeApp() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<YTVideo[]>([]);
+  const [trending, setTrending] = useState<YTVideo[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [watch, setWatch] = useState<YTVideo | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  /* load the real trending feed so the app opens with live content */
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/yt/trending")
+      .then((r) => r.json())
+      .then((d: { ok: boolean; results?: YTVideo[] }) => {
+        if (alive && d.ok && d.results?.length) setTrending(d.results.slice(0, 12));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const search = useCallback(async (q: string) => {
     const term = q.trim();
@@ -67,6 +82,11 @@ export function YouTubeApp() {
     // focus the search box on open
     inputRef.current?.focus();
   }, []);
+
+  const play = (v: YTVideo) => {
+    sounds.open();
+    setWatch(v);
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#0f0f0f] text-white">
@@ -137,7 +157,34 @@ export function YouTubeApp() {
               Try again
             </button>
           </div>
-        ) : results.length === 0 ? (
+        ) : results.length > 0 ? (
+          <VideoGrid videos={results} onPlay={play} />
+        ) : trending.length > 0 ? (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Flame size={16} className="text-[#ff3366]" />
+              <h2 className="text-[14px] font-semibold">Trending on YouTube</h2>
+              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                Live
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => {
+                    setQuery(s);
+                    void search(s);
+                  }}
+                  className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] text-zinc-300 transition hover:border-white/30 hover:bg-white/10"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            <VideoGrid videos={trending} onPlay={play} />
+          </div>
+        ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4">
             <span className="grid size-16 place-items-center rounded-2xl bg-[#ff0033]/15">
               <Play size={26} className="fill-[#ff3366] text-[#ff3366]" />
@@ -160,56 +207,57 @@ export function YouTubeApp() {
               ))}
             </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((v) => (
-              <button
-                key={v.videoId}
-                onClick={() => {
-                  sounds.open();
-                  setWatch(v);
-                }}
-                className="group overflow-hidden rounded-xl border border-white/5 bg-white/[0.02] text-left transition hover:border-white/20 hover:bg-white/5"
-              >
-                <div className="relative aspect-video overflow-hidden bg-black">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={v.thumb}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    className="size-full object-cover transition group-hover:scale-105"
-                  />
-                  {v.live ? (
-                    <span className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded bg-[#ff0033] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                      <Radio size={10} /> Live
-                    </span>
-                  ) : (
-                    v.length && (
-                      <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white">
-                        {v.length}
-                      </span>
-                    )
-                  )}
-                </div>
-                <div className="p-3">
-                  <p className="line-clamp-2 min-h-9 text-[13px] font-medium leading-snug">
-                    {v.title}
-                  </p>
-                  <p className="mt-1.5 truncate text-[11px] text-zinc-400">{v.channel}</p>
-                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-zinc-500">
-                    {v.views && (
-                      <>
-                        <Eye size={11} /> {v.views}
-                      </>
-                    )}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function VideoGrid({ videos, onPlay }: { videos: YTVideo[]; onPlay: (v: YTVideo) => void }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {videos.map((v) => (
+        <button
+          key={v.videoId}
+          onClick={() => onPlay(v)}
+          className="group overflow-hidden rounded-xl border border-white/5 bg-white/[0.02] text-left transition hover:border-white/20 hover:bg-white/5"
+        >
+          <div className="relative aspect-video overflow-hidden bg-black">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={v.thumb}
+              alt=""
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              className="size-full object-cover transition group-hover:scale-105"
+            />
+            {v.live ? (
+              <span className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded bg-[#ff0033] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                <Radio size={10} /> Live
+              </span>
+            ) : (
+              v.length && (
+                <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white">
+                  {v.length}
+                </span>
+              )
+            )}
+          </div>
+          <div className="p-3">
+            <p className="line-clamp-2 min-h-9 text-[13px] font-medium leading-snug">
+              {v.title}
+            </p>
+            <p className="mt-1.5 truncate text-[11px] text-zinc-400">{v.channel}</p>
+            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-zinc-500">
+              {v.views && (
+                <>
+                  <Eye size={11} /> {v.views}
+                </>
+              )}
+            </p>
+          </div>
+        </button>
+      ))}
     </div>
   );
 }

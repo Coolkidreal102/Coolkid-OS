@@ -1,30 +1,40 @@
 "use client";
 
-import { useState } from "react";
-import { Tv, ExternalLink, Chrome, Sparkles, ShieldCheck } from "lucide-react";
-import { useWindowStore } from "@/lib/stores";
+import { useEffect, useState } from "react";
+import { Tv, ExternalLink, Sparkles, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { sounds } from "@/lib/sound";
-import { setPendingBrowse } from "@/lib/handoff";
+
+const HOTSTAR = "https://www.hotstar.com/";
 
 /**
- * JioHotstar blocks embedding in other sites (their security headers refuse
- * iframes), so this app is an honest launcher: it opens the real streaming
- * service in a full browser tab, or a read-only view inside Coolkid Browser.
+ * JioHotstar's own security headers forbid any website from embedding their
+ * player in an iframe (that block page is their protection, not a proxy on
+ * our side). So this app behaves like an app on a real OS: the moment it
+ * opens it launches hotstar.com — the real site, full streams, your own
+ * account — in its own browser tab.
  */
 export function HotstarApp() {
-  const openApp = useWindowStore((s) => s.openApp);
-  const [opened, setOpened] = useState(false);
+  const [launched, setLaunched] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+
+  /* opening the app comes from a user click (dock/desktop), so the new tab
+     can open immediately, exactly like launching a native app */
+  useEffect(() => {
+    const w = window.open(HOTSTAR, "_blank");
+    if (w) {
+      w.opener = null; // cut the opener link, same as noopener
+      setLaunched(true);
+      sounds.open();
+    } else {
+      // popup blocked — keep the manual launch button front and center
+      setBlocked(true);
+    }
+  }, []);
 
   const launch = () => {
-    sounds.open();
-    setOpened(true);
-    window.open("https://www.hotstar.com", "_blank", "noopener,noreferrer");
-  };
-
-  const openInBrowser = () => {
     sounds.click();
-    setPendingBrowse("https://www.hotstar.com");
-    openApp("browser", { title: "Coolkid Browser" });
+    window.open(HOTSTAR, "_blank", "noopener,noreferrer");
+    setLaunched(true);
   };
 
   return (
@@ -50,26 +60,28 @@ export function HotstarApp() {
         <div>
           <h2 className="text-xl font-bold">The real JioHotstar</h2>
           <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-zinc-400">
-            Hotstar&apos;s security headers stop any website from embedding their player —
-            so this app launches the actual streaming service in a full tab, exactly like a
-            system app on a real OS.
+            Hotstar refuses to be embedded inside any other page — their security headers,
+            not a proxy. So the app does what a real OS does: it launches hotstar.com as
+            a full, real site in its own tab.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            onClick={launch}
-            className="flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-red-600 px-6 py-3 text-[14px] font-semibold shadow-lg shadow-rose-900/40 transition hover:brightness-110 active:scale-95"
-          >
-            <ExternalLink size={16} /> Launch JioHotstar
-          </button>
-          <button
-            onClick={openInBrowser}
-            className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-[13px] font-medium text-zinc-200 transition hover:border-white/30 hover:bg-white/10"
-          >
-            <Chrome size={15} /> Open in Coolkid Browser
-          </button>
-        </div>
+        {launched ? (
+          <p className="flex items-center gap-1.5 animate-ck-fade-in text-[12px] font-medium text-emerald-400">
+            <CheckCircle2 size={14} /> JioHotstar is open in a new tab
+          </p>
+        ) : blocked ? (
+          <p className="text-[12px] text-amber-400">
+            Your browser blocked the auto-launch — tap below to open it
+          </p>
+        ) : null}
+
+        <button
+          onClick={launch}
+          className="flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-red-600 px-6 py-3 text-[14px] font-semibold shadow-lg shadow-rose-900/40 transition hover:brightness-110 active:scale-95"
+        >
+          <ExternalLink size={16} /> {launched ? "Open another JioHotstar tab" : "Open JioHotstar"}
+        </button>
 
         <div className="mt-2 space-y-1.5 text-left">
           {[
@@ -81,12 +93,6 @@ export function HotstarApp() {
             </p>
           ))}
         </div>
-
-        {opened && (
-          <p className="animate-ck-fade-in text-[11px] text-emerald-400">
-            Opened in a new tab — check your browser
-          </p>
-        )}
       </div>
     </div>
   );
